@@ -250,6 +250,102 @@ Result cards should include a `.comparison` span showing before→after metrics:
 - **Fully self-contained**: All CSS/JS inline, only CDN for Prism.js and Mermaid
 - **Mobile responsive**: Stack on mobile, side-by-side on desktop
 
+## Mermaid Syntax Rules (MUST follow)
+
+Mermaid is extremely sensitive to syntax errors. Breaking any of these rules will cause the diagram to render as raw text instead of a visual diagram.
+
+### 1. No indentation inside `<pre class="mermaid">`
+
+Mermaid content inside `<pre>` MUST start at column 0 (no leading spaces). Indentation breaks parsing.
+
+```html
+<!-- WRONG — indented, will render as raw text -->
+<pre class="mermaid">
+    graph TD
+        A --> B
+</pre>
+
+<!-- CORRECT — no indentation -->
+<pre class="mermaid">
+graph TD
+A --> B
+</pre>
+```
+
+### 2. Subgraph labels with CJK or special characters MUST use `id["label"]` syntax
+
+Mermaid v10 requires an explicit ID + quoted label for subgraphs when the label contains Chinese, Japanese, Korean, spaces, or special characters.
+
+```mermaid
+<!-- WRONG — bare CJK label, will fail -->
+subgraph 定时任务
+    A --> B
+end
+
+<!-- CORRECT — id + quoted label -->
+subgraph S1["定时任务"]
+    A --> B
+end
+```
+
+### 3. Node labels with CJK or special characters MUST use double quotes
+
+```mermaid
+<!-- WRONG -->
+A[飞书通知卡片] --> B[Callback Server]
+
+<!-- CORRECT -->
+A["飞书通知卡片"] --> B["Callback Server"]
+```
+
+### 4. Edge labels with CJK or special characters MUST use double-quoted strings
+
+```mermaid
+<!-- WRONG -->
+A -->|点击开始学习| B
+
+<!-- CORRECT -->
+A -->|"点击开始学习"| B
+```
+
+### 5. Use `mermaid.run()` for v10+ initialization
+
+Mermaid v10+ changed the initialization API. `startOnLoad: true` is deprecated.
+
+```html
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    mermaid.run({ querySelector: '.mermaid' });
+  });
+</script>
+```
+
+### Complete example (copy this pattern)
+
+```html
+<pre class="mermaid">
+graph TD
+subgraph S1["数据采集"]
+A["YouTube API"] -->|"拉取视频"| B["rss_monitor.py"]
+end
+subgraph S2["用户交互"]
+B -->|"lark-cli"| C["飞书通知卡片"]
+C -->|"点击开始学习"| D["Callback Server"]
+end
+subgraph S3["学习流水线"]
+D -->|"Step 1"| E["gemini_notes.py"]
+end
+style A fill:#ff6b6b,color:#fff
+style C fill:#3b82f6,color:#fff
+</pre>
+```
+
 ## Common Mistakes
 
 | Mistake | Fix |
@@ -260,3 +356,7 @@ Result cards should include a `.comparison` span showing before→after metrics:
 | No measurable results | Every challenge needs a concrete outcome with numbers |
 | Skipping user confirmation | Always present candidate challenges and wait for approval |
 | Flat visual hierarchy | Use size, color, and spacing to guide the eye: title > problem > solution > code > result |
+| Mermaid indented inside `<pre>` | All Mermaid content must start at column 0 — no leading spaces |
+| Mermaid bare CJK subgraph labels | Use `subgraph S1["中文标签"]` with explicit ID and double-quoted label |
+| Mermaid bare CJK node/edge labels | Use `A["中文节点"]` and `A -->|"中文标签"| B` with double quotes |
+| Using `startOnLoad: true` in Mermaid v10+ | Use `startOnLoad: false` + `mermaid.run({ querySelector: '.mermaid' })` |
