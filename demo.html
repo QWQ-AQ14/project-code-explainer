@@ -1158,39 +1158,35 @@ def _get_youtube_access_token() -&gt; str | None:
       <div class="arch-mermaid reveal reveal-delay-2">
         <pre class="mermaid">
 graph TD
-    subgraph 定时任务
-        A[YouTube Data API v3] -->|playlistItems| B[rss_monitor.py]
-        B -->|lark-cli| C[飞书通知卡片]
-    end
-
-    subgraph 用户交互
-        C -->|点击开始学习| D[Callback Server]
-    end
-
-    subgraph 学习流水线
-        D -->|Step 1| E[gemini_notes.py]
-        E -->|Streaming| F[Gemini 3.1 Pro]
-        F -->|notes.md| G[笔记 + 图卡 Prompt]
-        G -->|Step 2| H[gemini_cards.py]
-        H -->|ThreadPoolExecutor| I[Gemini 3 Pro Image]
-        I -->|2K 图片| J[知识图卡]
-        G -->|Step 3| K[feishu_sync.py]
-        J --> K
-        K -->|lark-cli| L[飞书云文档]
-    end
-
-    subgraph 配置与数据
-        M[user_profile.md] -->|用户画像| E
-        N[output_format.md] -->|输出格式| E
-        O[channels.json] -->|频道列表| B
-        P[youtube_tokens.json] -->|OAuth Token| B
-    end
-
-    style A fill:#ff6b6b,color:#fff
-    style C fill:#3b82f6,color:#fff
-    style F fill:#6c63ff,color:#fff
-    style I fill:#6c63ff,color:#fff
-    style L fill:#10b981,color:#fff
+subgraph S1["定时任务"]
+A["YouTube Data API v3"] -->|"playlistItems"| B["rss_monitor.py"]
+B -->|"lark-cli"| C["飞书通知卡片"]
+end
+subgraph S2["用户交互"]
+C -->|"点击开始学习"| D["Callback Server"]
+end
+subgraph S3["学习流水线"]
+D -->|"Step 1"| E["gemini_notes.py"]
+E -->|"Streaming"| F["Gemini 3.1 Pro"]
+F -->|"notes.md"| G["笔记 + 图卡 Prompt"]
+G -->|"Step 2"| H["gemini_cards.py"]
+H -->|"ThreadPoolExecutor"| I["Gemini 3 Pro Image"]
+I -->|"2K 图片"| J["知识图卡"]
+G -->|"Step 3"| K["feishu_sync.py"]
+J --> K
+K -->|"lark-cli"| L["飞书云文档"]
+end
+subgraph S4["配置与数据"]
+M["user_profile.md"] -->|"用户画像"| E
+N["output_format.md"] -->|"输出格式"| E
+O["channels.json"] -->|"频道列表"| B
+P["youtube_tokens.json"] -->|"OAuth Token"| B
+end
+style A fill:#ff6b6b,color:#fff
+style C fill:#3b82f6,color:#fff
+style F fill:#6c63ff,color:#fff
+style I fill:#6c63ff,color:#fff
+style L fill:#10b981,color:#fff
         </pre>
       </div>
       <div class="dir-tree reveal reveal-delay-3">youtube-learning-skill/
@@ -1277,10 +1273,14 @@ graph TD
     try {
       if (typeof mermaid !== 'undefined') {
         mermaid.initialize({
-          startOnLoad: true,
+          startOnLoad: false,
           theme: 'dark',
           securityLevel: 'loose',
           flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+        // Wait for DOM ready then render
+        document.addEventListener('DOMContentLoaded', function() {
+          mermaid.run({ querySelector: '.mermaid' });
         });
       }
     } catch(e) { console.warn('Mermaid init failed:', e); }
